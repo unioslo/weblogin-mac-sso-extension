@@ -908,9 +908,22 @@ extension AuthenticationViewController: ASAuthorizationProviderExtensionRegistra
         }
         config.keyEndpointURL = tokenEndpointURL
         config.nonceResponseKeypath = "nonce"
-        config.groupResponseClaimName = "groups"
+        config.groupResponseClaimName = extensionData["GroupResponseClaimName"] as? String ??  "groups"
+        if let groupRequestClaimName = extensionData["GroupRequestClaimName"] as? String {
+            
+            config.groupRequestClaimName = groupRequestClaimName
+        }
+
+
+    
         config.audience = audience
+    
+        if #available(macOS 27.2, *){
+            config.serverNonceExpirationTime = 120
+        }
+        
         if #available(macOS 27.0, *) {
+            
             
             config.includePlatformSSOAuthorizationScopes = extensionData["includePlatformSSOAuthorizationScopes"] as? Bool ?? false
             logger.log("webloginlog: includePlatformSSOAuthorizationScopes: \(config.includePlatformSSOAuthorizationScopes)")
@@ -1018,6 +1031,20 @@ extension AuthenticationViewController: ASAuthorizationProviderExtensionRegistra
         self.isDeviceRegistrationFlow = true
        
         
+        
+        if loginManager.registrationToken != nil {
+            logger.log("webloginlog: Device Registration started using Registration Token.")
+            registerDevice(accessToken: "", userName: "")
+            return
+        }
+        
+        if !options.contains(.userInteractionEnabled) {
+            logger.log("webloginlog: User interaction required for device registration. Proceed.")
+            RegistrationState.shared.isRegistrationInProgress = false
+            completion(.userInterfaceRequired)
+            return
+        }
+        
         if loginManager.registrationToken == nil {
             logger.log("Device registration started using User Login.")
             loginManager.presentRegistrationViewController {
@@ -1037,9 +1064,6 @@ extension AuthenticationViewController: ASAuthorizationProviderExtensionRegistra
 
 
             }
-        }else {
-            logger.log("webloginlog: Device Registration started using Registration Token.")
-            registerDevice(accessToken: "", userName: "")
         }
         
     }
