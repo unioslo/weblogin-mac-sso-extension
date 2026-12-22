@@ -27,6 +27,9 @@ import Cocoa
 import WebKit
 import Security
 
+// From Info.plist (build setting APP_GROUP_ID); must match the extension's.
+private let appGroupID = Bundle.main.object(forInfoDictionaryKey: "AppGroupID") as? String ?? "group.no.uio.weblogin"
+
 class ViewController: NSViewController {
 
     /*
@@ -38,17 +41,44 @@ class ViewController: NSViewController {
         }
      */
     
+    // Optional so the app still runs if the outlet isn't connected in the xib.
+    @IBOutlet weak var turnOffSwitch: NSSwitch?
+
+    // Written by the extension from ExtensionData "AllowUserSkipSSO"; true until the extension has run.
+    private var allowUserSkipSSO: Bool {
+        UserDefaults(suiteName: appGroupID)?.object(forKey: "allow_user_skip_sso") as? Bool ?? true
+    }
+
+    @IBOutlet weak var subtitleLabel: NSTextField?
+
     @IBAction func turnOffSwitchToggled (_ sender: NSSwitch) {
-        let sharedDefaults = UserDefaults(suiteName: "group.no.uio.weblogin")!
+        let sharedDefaults = UserDefaults(suiteName: appGroupID)!
+        guard allowUserSkipSSO else {
+            showManagedState()
+            return
+        }
         let isOff = (sender.state == .off)
         sharedDefaults.set(isOff, forKey: "disable_sso")
         sharedDefaults.synchronize()
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // Do any additional setup after loading the view.
+        if !allowUserSkipSSO {
+            showManagedState()
+        } else {
+            // Reflect the stored choice instead of always starting "on".
+            let disabled = UserDefaults(suiteName: appGroupID)?.bool(forKey: "disable_sso") ?? false
+            turnOffSwitch?.state = disabled ? .off : .on
+        }
+    }
+
+    // MDM forbids skipping SSO: lock the switch on and say why.
+    private func showManagedState() {
+        turnOffSwitch?.state = .on
+        turnOffSwitch?.isEnabled = false
+        subtitleLabel?.stringValue = String(localized: "This setting is managed by your organization.")
     }
 
     override var representedObject: Any? {

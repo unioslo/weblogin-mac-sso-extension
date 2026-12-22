@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>com.apple.developer.associated-domains</key>
-	<array>
-		<string>authsrv:uio.keycloak.no</string>
-	</array>
+	<array/>
+	<key>com.apple.developer.associated-domains.mdm-managed</key>
+	<true/>
 	<key>com.apple.developer.authentication-services.autofill-credential-provider</key>
 	<true/>
 	<key>com.apple.developer.networking.networkextension</key>
@@ -14,7 +14,7 @@
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.no.uio.weblogin</string>
+		<string>$(APP_GROUP_ID)</string>
 	</array>
 	<key>com.apple.security.files.user-selected.read-only</key>
 	<true/>

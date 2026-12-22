@@ -33,7 +33,7 @@ final class RegistrationState {
     // reliable here: beginAuthorization can be serviced by a freshly relaunched
     // extension process that never saw the flag set during registration, so we
     // back it with the App Group so any process instance can read it.
-    private static let sharedDefaults = UserDefaults(suiteName: "group.no.uio.weblogin")
+    private static let sharedDefaults = UserDefaults(suiteName: appGroupID)
     private static let registrationInProgressKey = "isRegistrationInProgress"
 
     // set by beginDeviceRegistration

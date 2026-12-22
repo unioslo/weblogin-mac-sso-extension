@@ -32,7 +32,9 @@ import LocalAuthentication
 
 
 private let kService = "Weblogin SSO Session Cache"
-let logger = Logger(subsystem: "no.uio.WebloginSSO", category: "general")
+// App group comes from Info.plist (build setting APP_GROUP_ID) so forks can rebrand without code changes.
+let appGroupID = Bundle.main.object(forInfoDictionaryKey: "AppGroupID") as? String ?? "group.no.uio.weblogin"
+let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "no.uio.WebloginSSO", category: "general")
 
 class AuthenticationViewController: NSViewController, WKNavigationDelegate   {
 
@@ -251,8 +253,12 @@ extension AuthenticationViewController: ASAuthorizationProviderExtensionAuthoriz
         webView.configuration.userContentController.removeAllScriptMessageHandlers()
         webView.configuration.userContentController.add(self, name: "pssoStepUp")
 
-        let sharedDefaults = UserDefaults(suiteName: "group.no.uio.weblogin")
-        let disableSSO = sharedDefaults?.bool(forKey: "disable_sso") ?? false
+        let sharedDefaults = UserDefaults(suiteName: appGroupID)
+        // MDM decides whether the user may switch SSO off. Absent key = allowed (old behaviour).
+        // Mirrored into the app group so the host app can grey out its switch.
+        let allowUserSkipSSO = extensionData["AllowUserSkipSSO"] as? Bool ?? true
+        sharedDefaults?.set(allowUserSkipSSO, forKey: "allow_user_skip_sso")
+        let disableSSO = allowUserSkipSSO && (sharedDefaults?.bool(forKey: "disable_sso") ?? false)
         let deviceRegistered = request.loginManager?.isDeviceRegistered ?? false && request.loginManager?.isUserRegistered ?? false
         let userRegistered = request.loginManager?.isUserRegistered ?? false && request.loginManager?.isUserRegistered ?? false
         
@@ -919,7 +925,12 @@ extension AuthenticationViewController: ASAuthorizationProviderExtensionRegistra
         config.audience = audience
     
         if #available(macOS 27.2, *){
-            config.serverNonceExpirationTime = 120
+            if let serverNonceExpirationTime = extensionData["ServerNonceExpirationTime"] as? NSNumber {
+                config.serverNonceExpirationTime = serverNonceExpirationTime
+                config.customNonceRequestValues = [URLQueryItem(name: "ttl", value: serverNonceExpirationTime.stringValue)]
+            } else{
+                config.serverNonceExpirationTime = 120
+            }
         }
         
         if #available(macOS 27.0, *) {

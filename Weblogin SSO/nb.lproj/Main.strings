@@ -125,8 +125,8 @@
 /* Class = "NSMenuItem"; title = "Open…"; ObjectID = "IAo-SY-fd9"; */
 "IAo-SY-fd9.title" = "Open…";
 
-/* Class = "NSWindow"; title = "Window"; ObjectID = "IQv-IB-iLA"; */
-"IQv-IB-iLA.title" = "Window";
+/* Class = "NSWindow"; title = "Weblogin"; ObjectID = "IQv-IB-iLA"; */
+"IQv-IB-iLA.title" = "Weblogin";
 
 /* Class = "NSMenuItem"; title = "Justify"; ObjectID = "J5U-5w-g23"; */
 "J5U-5w-g23.title" = "Justify";
@@ -239,8 +239,8 @@
 /* Class = "NSMenuItem"; title = "Paragraph"; ObjectID = "ZvO-Gk-QUH"; */
 "ZvO-Gk-QUH.title" = "Paragraph";
 
-/* Class = "NSTextFieldCell"; title = "SSO Extension is enabled"; ObjectID = "a4Q-hb-wyf"; */
-"a4Q-hb-wyf.title" = "SSO Extension er på";
+/* Class = "NSTextFieldCell"; title = "Single sign-on"; ObjectID = "a4Q-hb-wyf"; */
+"a4Q-hb-wyf.title" = "Enkel pålogging";
 
 /* Class = "NSMenuItem"; title = "Print…"; ObjectID = "aTl-1u-JFS"; */
 "aTl-1u-JFS.title" = "Print…";
@@ -397,3 +397,9 @@
 
 /* Class = "NSMenuItem"; title = "Show Substitutions"; ObjectID = "z6F-FW-3nz"; */
 "z6F-FW-3nz.title" = "Show Substitutions";
+
+/* Class = "NSTextFieldCell"; title = "Weblogin SSO is a single sign-on extension for macOS…"; ObjectID = "Int-ro-C01"; */
+"Int-ro-C01.title" = "Weblogin SSO er en utvidelse for enkel pålogging på macOS, utviklet av Universitetet i Oslo. Når Mac-en din er registrert, logger den deg automatisk inn på organisasjonens nettjenester, så du slipper å skrive inn brukernavn og passord hver gang.";
+
+/* Class = "NSTextFieldCell"; title = "Sign in to web services automatically."; ObjectID = "Sub-tl-C01"; */
+"Sub-tl-C01.title" = "Logg inn på nettjenester automatisk.";
