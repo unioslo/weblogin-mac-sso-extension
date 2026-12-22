@@ -1684,21 +1684,23 @@ extension AuthenticationViewController: ASAuthorizationProviderExtensionRegistra
         logger.log("webloginlog: Getting profile picture of the user")
         let claimName = (loginManager.extensionData["ProfilePictureURLClaim"] as? String) ?? "picture"
                         
-        guard
-             let idToken = loginManager.ssoTokens?["id_token"] as? String,
-             let claims = decodeJWT(idToken),
-             !claimName.isEmpty,
-             let urlString = claims[claimName] as? String,
-             let url = URL(string: urlString)
-             
-        else {
-             
-             logger.error("webloginlog: No picture to synchronize. No claim found.")
-             returnPicture(with: Data(), completion: completion)
-             //completion(Data())
-             return
-            }
-             
+        let claims = (loginManager.ssoTokens?["id_token"] as? String).flatMap { decodeJWT($0) }
+
+        var pictureURL: URL?
+        if !claimName.isEmpty, let urlString = claims?[claimName] as? String {
+            pictureURL = URL(string: urlString)
+        }
+
+        if pictureURL == nil {
+            pictureURL = alternativePictureURL(using: loginManager, claims: claims)
+        }
+
+        guard let url = pictureURL else {
+            logger.error("webloginlog: No picture to synchronize. No claim and no alternative picture URL found.")
+            returnPicture(with: Data(), completion: completion)
+            return
+        }
+
         var request = URLRequest(url: url)
 
 
@@ -1741,6 +1743,31 @@ extension AuthenticationViewController: ASAuthorizationProviderExtensionRegistra
         }.resume()
     }
  
+    /// Builds <AlternativePictureBaseURL>/<username>.jpg, or nil if the key or the username is missing.
+    func alternativePictureURL(
+        using loginManager: ASAuthorizationProviderExtensionLoginManager,
+        claims: [String: Any]?
+    ) -> URL? {
+        guard
+            let baseURLString = loginManager.extensionData["AlternativePictureBaseURL"] as? String,
+            let baseURL = URL(string: baseURLString)
+        else { return nil }
+
+        // loginUserName may not be set yet, e.g. during Setup Assistant
+        var username = loginManager.userLoginConfiguration?.loginUserName ?? ""
+        if username.isEmpty {
+            username = claims?["preferred_username"] as? String ?? ""
+        }
+
+        guard !username.isEmpty else {
+            logger.error("webloginlog: No username available for the alternative picture URL.")
+            return nil
+        }
+
+        logger.log("webloginlog: No picture claim found. Trying the alternative picture URL.")
+        return baseURL.appendingPathComponent("\(username).jpg")
+    }
+
     func returnPicture(with data: Data, completion: @escaping (Data) -> Void) {
         DispatchQueue.main.async {
             completion(data)
